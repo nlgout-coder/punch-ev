@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Punch EV</title>
+<meta name="theme-color" content="#0a0a14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Punch EV">
+<link rel="manifest" id="mf">
+<style>
+:root{
+  --bg:#0a0a14;--card:#13131f;--card2:#1b1b2e;--border:rgba(255,255,255,0.07);
+  --yellow:#f5c518;--teal:#00d4b4;--text:#eeeef8;--muted:#7777aa;
+  --red:#ff4455;--amber:#ffaa22;--green:#00cc88;--orange:#ff9966;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  overflow:hidden;font-size:15px}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+
+/* ── HEADER ─────────────────────────────────────────────── */
+#hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px 10px;flex-shrink:0;
+  background:linear-gradient(180deg,rgba(10,10,20,1) 0%,rgba(10,10,20,0) 100%);
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-box{
+  width:36px;height:36px;background:var(--yellow);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;
+}
+.logo-name{font-size:17px;font-weight:700;letter-spacing:-0.3px;line-height:1.1}
+.logo-sub{font-size:10px;color:var(--muted);letter-spacing:0.04em;text-transform:uppercase}
+.hdr-btns{display:flex;gap:8px}
+.icon-btn{
+  width:36px;height:36px;background:var(--card);border:1px solid var(--border);
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:15px;color:var(--muted);transition:color .2s;
+}
+.icon-btn:active{opacity:.7}
+
+/* ── SCREENS ─────────────────────────────────────────────── */
+#screens{flex:1;overflow:hidden;position:relative}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:0 15px 24px;display:none}
+.screen.active{display:block}
+
+/* ── BOTTOM NAV ──────────────────────────────────────────── */
+#nav{
+  display:flex;background:var(--card);border-top:1px solid var(--border);
+  flex-shrink:0;padding-bottom:env(safe-area-inset-bottom,8px);
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:9px 0 6px;cursor:pointer;color:var(--muted);font-size:10px;
+  transition:color .2s;letter-spacing:0.02em;
+}
+.nav-item.on{color:var(--yellow)}
+.nav-ic{font-size:20px;line-height:1}
+
+/* ── CARDS ───────────────────────────────────────────────── */
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:18px;padding:16px;margin-bottom:12px;
+}
+.card-title{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+
+/* ── METRIC GRID ─────────────────────────────────────────── */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.mc{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px}
+.mc.yl{border-color:rgba(245,197,24,.25);background:rgba(245,197,24,.04)}
+.mc.tl{border-color:rgba(0,212,180,.25);background:rgba(0,212,180,.04)}
+.mc.or{border-color:rgba(255,153,102,.25);background:rgba(255,153,102,.04)}
+.mc.gn{border-color:rgba(0,204,136,.25);background:rgba(0,204,136,.04)}
+.ml{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.mv{font-size:28px;font-weight:700;line-height:1}
+.mu{font-size:12px;color:var(--muted);font-weight:400;margin-left:2px}
+.ms{font-size:11px;color:var(--muted);margin-top:5px}
+.mv.yl{color:var(--yellow)}
+.mv.tl{color:var(--teal)}
+.mv.or{color:var(--orange)}
+.mv.gn{color:var(--green)}
+
+/* ── PROGRESS BAR ────────────────────────────────────────── */
+.pb{height:7px;background:var(--card2);border-radius:4px;overflow:hidden;margin-top:7px}
+.pf{height:100%;border-radius:4px;transition:width .6s ease}
+.pf-tl{background:var(--teal)}.pf-yl{background:var(--yellow)}
+.srow{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:13px}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}
+.dt{background:var(--teal)}.dy{background:var(--yellow)}
+
+/* ── PSI CIRCLES ─────────────────────────────────────────── */
+.psi-row{display:flex;gap:8px}
+.pc{flex:1;background:var(--card2);border-radius:14px;padding:14px 8px;text-align:center}
+.pv{font-size:22px;font-weight:700}
+.pl{font-size:10px;color:var(--muted);margin-top:3px}
+.ok{color:var(--green)}.wa{color:var(--amber)}.er{color:var(--red)}
+
+/* ── LAST SESSION ────────────────────────────────────────── */
+.sr{display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.sr:last-child{border-bottom:none}
+.sk{color:var(--muted)}.sv{font-weight:600}
+
+/* ── FORM ────────────────────────────────────────────────── */
+.fsec{margin-bottom:16px}
+.flbl{font-size:11px;color:var(--muted);margin-bottom:8px;display:block;
+  text-transform:uppercase;letter-spacing:.04em}
+.fi{
+  width:100%;background:var(--card);border:1.5px solid var(--border);
+  border-radius:13px;padding:14px 16px;color:var(--text);font-size:16px;outline:none;
+  transition:border-color .2s;
+}
+.fi:focus{border-color:var(--yellow)}
+.fi::placeholder{color:var(--muted)}
+.tgrp{display:flex;background:var(--card);border:1.5px solid var(--border);border-radius:13px;padding:4px;gap:4px}
+.to{
+  flex:1;padding:10px 8px;border-radius:10px;text-align:center;font-size:14px;
+  font-weight:600;cursor:pointer;color:var(--muted);transition:all .2s;
+}
+.to.on{background:var(--yellow);color:#111}
+.to.on.tl{background:var(--teal);color:#111}
+.psi-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.psi-lbl{font-size:10px;color:var(--muted);text-align:center;margin-bottom:5px}
+.sbtn{
+  width:100%;padding:18px;background:var(--yellow);color:#111;font-size:17px;
+  font-weight:700;border:none;border-radius:16px;cursor:pointer;margin-top:8px;
+  letter-spacing:-.2px;transition:opacity .15s;
+}
+.sbtn:active{opacity:.8}.sbtn:disabled{opacity:.45;cursor:not-allowed}
+.row2{display:flex;gap:10px}
+.row2 .fi{flex:1}
+.input-hint{font-size:11px;color:var(--muted);margin-top:5px}
+
+/* script url section */
+.url-sec{
+  margin-top:24px;padding:16px;background:var(--card2);border-radius:14px;
+  border:1px solid var(--border);
+}
+.url-title{font-size:12px;font-weight:600;color:var(--yellow);margin-bottom:10px}
+.url-fi{font-size:12px;padding:11px 14px;border-radius:10px}
+.url-btn{
+  width:100%;margin-top:8px;padding:10px;background:var(--card);
+  color:var(--text);border:1px solid var(--border);border-radius:10px;
+  font-size:13px;cursor:pointer;transition:border-color .2s;
+}
+.url-btn:hover{border-color:var(--yellow)}
+
+/* ── HISTORY ─────────────────────────────────────────────── */
+.hc{background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:14px 16px;margin-bottom:9px}
+.hh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.hd{font-size:15px;font-weight:600}
+.htag{font-size:11px;padding:3px 9px;border-radius:6px;font-weight:700}
+.ac-tag{background:rgba(0,212,180,.13);color:var(--teal)}
+.dc-tag{background:rgba(245,197,24,.13);color:var(--yellow)}
+.hsg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hs{text-align:center}
+.hsv{font-size:15px;font-weight:700}
+.hsk{font-size:10px;color:var(--muted);margin-top:2px}
+.pbadge{display:inline-block;font-size:10px;font-weight:700;
+  padding:2px 7px;border-radius:5px;margin-top:8px}
+.b-ok{background:rgba(0,204,136,.13);color:var(--green)}
+.b-wa{background:rgba(255,170,34,.13);color:var(--amber)}
+.b-er{background:rgba(255,68,85,.13);color:var(--red)}
+
+/* ── STATES ──────────────────────────────────────────────── */
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-ic{font-size:52px;margin-bottom:14px}
+.empty-tx{font-size:14px;line-height:1.6}
+.spinning{display:inline-block;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── TOAST ───────────────────────────────────────────────── */
+#toast{
+  position:fixed;bottom:88px;left:50%;
+  transform:translateX(-50%) translateY(12px);
+  background:rgba(30,30,48,.96);backdrop-filter:blur(8px);
+  color:var(--text);padding:10px 22px;border-radius:24px;
+  font-size:14px;opacity:0;transition:all .28s;pointer-events:none;
+  z-index:999;white-space:nowrap;border:1px solid var(--border);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── BANNER ──────────────────────────────────────────────── */
+#banner{
+  background:rgba(255,68,85,.08);border:1px solid rgba(255,68,85,.25);
+  border-radius:12px;padding:11px 14px;margin-bottom:12px;
+  font-size:13px;color:var(--red);display:none;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div id="hdr">
+    <div class="logo">
+      <div class="logo-box">⚡</div>
+      <div>
+        <div class="logo-name">Punch EV</div>
+        <div class="logo-sub">Command Center</div>
+      </div>
+    </div>
+    <div class="hdr-btns">
+      <div class="icon-btn" id="sync-btn" onclick="loadData(true)" title="Sync">↻</div>
+    </div>
+  </div>
+
+  <div id="screens">
+
+    <!-- ══ DASHBOARD ══════════════════════════════════════════ -->
+    <div class="screen active" id="sc-dash">
+      <div id="banner">⚠️ Script URL not configured — tap Add tab → scroll down to paste URL</div>
+
+      <div class="mgrid">
+        <div class="mc yl">
+          <div class="ml">Total km</div>
+          <div class="mv yl" id="m-km">—</div>
+          <div class="ms" id="m-sess">0 sessions</div>
+        </div>
+        <div class="mc tl">
+          <div class="ml">Total spent</div>
+          <div class="mv tl" id="m-spent">—</div>
+          <div class="ms" id="m-kwh">0 kWh charged</div>
+        </div>
+        <div class="mc or">
+          <div class="ml">Avg efficiency</div>
+          <div class="mv or" id="m-eff">—</div>
+          <div class="ms" id="m-range">Est. range: —</div>
+        </div>
+        <div class="mc gn">
+          <div class="ml">Cost / km</div>
+          <div class="mv gn" id="m-cpkm">—</div>
+          <div class="ms">avg per km</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Charging sessions</div>
+        <div class="srow">
+          <span><span class="dot dt"></span>AC — home / slow</span>
+          <span id="ac-c" style="color:var(--teal)">0</span>
+        </div>
+        <div class="pb"><div class="pf pf-tl" id="ac-b" style="width:0%"></div></div>
+        <div style="height:10px"></div>
+        <div class="srow">
+          <span><span class="dot dy"></span>DC — fast charge</span>
+          <span id="dc-c" style="color:var(--yellow)">0</span>
+        </div>
+        <div class="pb"><div class="pf pf-yl" id="dc-b" style="width:0%"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Tyre pressure — latest session</div>
+        <div class="psi-row">
+          <div class="pc"><div class="pv ok" id="psi-fl">—</div><div class="pl">Front L</div></div>
+          <div class="pc"><div class="pv ok" id="psi-fr">—</div><div class="pl">Front R</div></div>
+          <div class="pc"><div class="pv ok" id="psi-rl">—</div><div class="pl">Rear L</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Last session</div>
+        <div id="last-s"><div style="color:var(--muted);font-size:13px">No sessions logged yet</div></div>
+      </div>
+    </div>
+
+    <!-- ══ ADD SESSION ════════════════════════════════════════ -->
+    <div class="screen" id="sc-add">
+      <div style="padding-top:4px">
+
+        <div class="fsec">
+          <label class="flbl">Date</label>
+          <input type="date" class="fi" id="f-date">
+        </div>
+
+        <div class="fsec">
+          <label class="flbl">Odometer (km)</label>
+          <input type="number" class="fi" id="f-odo" placeholder="e.g. 1250" inputmode="numeric">
+        </div>
+
+        <div class="fsec">
+          <label class="flbl">Battery % — Before &amp; After charging</label>
+          <div class="row2">
+            <input type="number" class="fi" id="f-bb" placeholder="Before %" inputmode="numeric" min="0" max="100">
+            <input type="number" class="fi" id="f-ba" placeholder="After %" inputmode="numeric" min="0" max="100">
+          </div>
+          <div class="input-hint">E.g. Before: 20% → After: 90%</div>
+        </div>
+
+        <div class="fsec">
+          <label class="flbl">Charging type</label>
+          <div class="tgrp">
+            <div class="to tl on" onclick="setT('ct','AC',this)">⚡ AC (Home/Slow)</div>
+            <div class="to" onclick="setT('ct','DC',this)">🔌 DC (Fast)</div>
+          </div>
+        </div>
+
+        <div class="fsec">
+          <label class="flbl">Amount paid (₹) — enter 0 if free or home tariff</label>
+          <input type="number" class="fi" id="f-paid" placeholder="0" inputmode="decimal">
+        </div>
+
+        <div class="fsec">
+          <label class="flbl">Vehicle load</label>
+          <div class="tgrp">
+            <div class="to on" onclick="setT('ld','Solo',this)">Solo</div>
+            <div class="to" onclick="setT('ld','Laden',this)">Laden (passengers)</div>
+          </div>
+        </div>
+
+        <div class="fsec">
+          <label class="flbl">Tyre pressure (PSI)</label>
+          <div class="psi-g">
+            <div>
+              <div class="psi-lbl">Front Left</div>
+              <input type="number" class="fi" id="f-fl" placeholder="34" inputmode="decimal" style="padding:12px 8px;text-align:center">
+            </div>
+            <div>
+              <div class="psi-lbl">Front Right</div>
+              <input type="number" class="fi" id="f-fr" placeholder="34" inputmode="decimal" style="padding:12px 8px;text-align:center">
+            </div>
+            <div>
+              <div class="psi-lbl">Rear Left</div>
+              <input type="number" class="fi" id="f-rl" placeholder="34" inputmode="decimal" style="padding:12px 8px;text-align:center">
+            </div>
+          </div>
+          <div class="input-hint">Solo: 33–35 PSI recommended · Laden: 35–37 PSI</div>
+        </div>
+
+        <button class="sbtn" id="sub-btn" onclick="submitEntry()">⚡ Log Session</button>
+
+        <!-- URL SETUP -->
+        <div class="url-sec">
+          <div class="url-title">⚙ Apps Script URL (one-time setup)</div>
+          <input type="url" class="fi url-fi" id="su" placeholder="Paste your deployed script URL here">
+          <div class="input-hint" style="margin-top:6px">From Apps Script → Deploy → Copy the Web App URL</div>
+          <button class="url-btn" onclick="saveUrl()">Save &amp; Connect</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══ HISTORY ════════════════════════════════════════════ -->
+    <div class="screen" id="sc-hist">
+      <div id="hist"></div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav id="nav">
+    <div class="nav-item on" onclick="go('dash')">
+      <div class="nav-ic">📊</div><div>Dashboard</div>
+    </div>
+    <div class="nav-item" onclick="go('add')">
+      <div class="nav-ic">⚡</div><div>Add</div>
+    </div>
+    <div class="nav-item" onclick="go('hist')">
+      <div class="nav-ic">📋</div><div>History</div>
+    </div>
+  </nav>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  CONFIG — paste your Apps Script URL here OR use the in-app
+//  settings field. This value is used as fallback only.
+// ══════════════════════════════════════════════════════════════
+const FALLBACK_URL = 'YOUR_APPS_SCRIPT_URL_HERE';
+
+// ── State ───────────────────────────────────────────────────
+let rows = [];
+let st   = { ct: 'AC', ld: 'Solo' };
+
+// ── Init ────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  document.getElementById('f-date').value = todayStr();
+  const saved = ls('pev_url');
+  if (saved) document.getElementById('su').value = saved;
+  loadData(false);
+});
+
+function todayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function getUrl() {
+  return ls('pev_url') || document.getElementById('su').value.trim() || FALLBACK_URL;
+}
+
+function ls(k, v) {
+  try {
+    if (v !== undefined) { localStorage.setItem(k, v); return v; }
+    return localStorage.getItem(k) || '';
+  } catch(e) { return ''; }
+}
+
+// ── Navigation ──────────────────────────────────────────────
+function go(tab) {
+  ['dash','add','hist'].forEach(t => {
+    document.getElementById('sc-'+t).classList.toggle('active', t === tab);
+    document.querySelectorAll('.nav-item')[['dash','add','hist'].indexOf(t)]
+      .classList.toggle('on', t === tab);
+  });
+  if (tab === 'hist') renderHistory();
+}
+
+// ── Toggle buttons ──────────────────────────────────────────
+function setT(key, val, el) {
+  st[key] = val;
+  el.closest('.tgrp').querySelectorAll('.to').forEach(o => o.classList.remove('on'));
+  el.classList.add('on');
+}
+
+// ── Save URL ────────────────────────────────────────────────
+function saveUrl() {
+  const u = document.getElementById('su').value.trim();
+  if (!u || u === FALLBACK_URL) { toast('Please paste a valid URL first'); return; }
+  ls('pev_url', u);
+  toast('✓ Connected! Loading data…');
+  loadData(true);
+}
+
+// ── Load data from Apps Script ───────────────────────────────
+async function loadData(showFeedback) {
+  const url = getUrl();
+  if (!url || url === FALLBACK_URL) {
+    document.getElementById('banner').style.display = 'block';
+    renderDash([]);
+    return;
+  }
+  document.getElementById('banner').style.display = 'none';
+
+  const btn = document.getElementById('sync-btn');
+  btn.innerHTML = '<span class="spinning">↻</span>';
+
+  try {
+    const res  = await fetch(`${url}?action=getData`, { cache: 'no-store' });
+    const json = await res.json();
+    if (json.success) {
+      rows = json.rows || [];
+      renderDash(rows);
+      if (showFeedback) toast(`✓ Synced — ${rows.length} session${rows.length !== 1 ? 's' : ''}`);
+    } else {
+      if (showFeedback) toast('Error: ' + (json.error || 'unknown'));
+    }
+  } catch(e) {
+    if (showFeedback) toast('Could not connect — check URL');
+    console.error(e);
+  }
+  btn.innerHTML = '↻';
+}
+
+// ── Submit new entry ─────────────────────────────────────────
+async function submitEntry() {
+  const odo = document.getElementById('f-odo').value.trim();
+  const bb  = document.getElementById('f-bb').value.trim();
+  const ba  = document.getElementById('f-ba').value.trim();
+
+  if (!odo)          { toast('Odometer reading is required'); return; }
+  if (!bb || !ba)    { toast('Battery % before and after are required'); return; }
+  if (+ba <= +bb)    { toast('Battery after must be higher than before'); return; }
+  if (+ba > 100 || +bb < 0) { toast('Battery % must be between 0 and 100'); return; }
+
+  const btn = document.getElementById('sub-btn');
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+
+  const p = new URLSearchParams({
+    action       : 'addEntry',
+    date         : document.getElementById('f-date').value || todayStr(),
+    odometer     : odo,
+    battBefore   : bb,
+    battAfter    : ba,
+    chargingType : st.ct,
+    paid         : document.getElementById('f-paid').value || '0',
+    load         : st.ld,
+    flPsi        : document.getElementById('f-fl').value || '0',
+    frPsi        : document.getElementById('f-fr').value || '0',
+    rlPsi        : document.getElementById('f-rl').value || '0',
+  });
+
+  try {
+    const res  = await fetch(`${getUrl()}?${p}`, { cache: 'no-store' });
+    const json = await res.json();
+    if (json.success) {
+      toast('✓ Session logged!');
+      resetForm();
+      await loadData(false);
+      go('dash');
+    } else {
+      toast('Save error: ' + (json.error || ''));
+    }
+  } catch(e) {
+    toast('Could not save — check URL in settings');
+    console.error(e);
+  }
+
+  btn.disabled = false;
+  btn.textContent = '⚡ Log Session';
+}
+
+function resetForm() {
+  ['f-odo','f-bb','f-ba','f-paid','f-fl','f-fr','f-rl'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('f-date').value = todayStr();
+}
+
+// ── Render Dashboard ─────────────────────────────────────────
+function renderDash(data) {
+  const d = data.filter(r => r.odometer > 0);
+
+  if (!d.length) {
+    ['m-km','m-spent','m-eff','m-cpkm'].forEach(id =>
+      document.getElementById(id).textContent = '—'
+    );
+    document.getElementById('m-sess').textContent  = '0 sessions';
+    document.getElementById('m-kwh').textContent   = '0 kWh charged';
+    document.getElementById('m-range').textContent = 'Est. range: —';
+    document.getElementById('last-s').innerHTML    =
+      '<div style="color:var(--muted);font-size:13px">No sessions yet — log your first one!</div>';
+    return;
+  }
+
+  // ── Totals ──
+  const odos      = d.map(r => +r.odometer).filter(v => v > 0);
+  const totalKm   = odos.length > 1 ? Math.max(...odos) - Math.min(...odos) : 0;
+  const totalRs   = d.reduce((s,r) => s + (+r.paid||0), 0);
+  const totalKwh  = d.reduce((s,r) => s + (+r.kwhAdded||0), 0);
+  const effRows   = d.filter(r => r.whPerKm > 0);
+  const avgEff    = effRows.length
+    ? effRows.reduce((s,r) => s + +r.whPerKm, 0) / effRows.length : 0;
+  const cpkmRows  = d.filter(r => r.rsPerKm > 0);
+  const avgCpkm   = cpkmRows.length
+    ? cpkmRows.reduce((s,r) => s + +r.rsPerKm, 0) / cpkmRows.length : 0;
+  const estRange  = avgEff > 0 ? Math.round(40 * 1000 / avgEff) : 0;
+  const acN       = d.filter(r => r.chargingType === 'AC').length;
+  const dcN       = d.filter(r => r.chargingType === 'DC').length;
+  const tot       = acN + dcN;
+
+  // ── Update DOM ──
+  document.getElementById('m-km').innerHTML   = `${totalKm.toFixed(0)}<span class="mu">km</span>`;
+  document.getElementById('m-sess').textContent = `${d.length} session${d.length!==1?'s':''}`;
+  document.getElementById('m-spent').innerHTML  = `₹${Math.round(totalRs).toLocaleString('en-IN')}`;
+  document.getElementById('m-kwh').textContent  = `${totalKwh.toFixed(1)} kWh charged`;
+  document.getElementById('m-eff').innerHTML    = avgEff
+    ? `${Math.round(avgEff)}<span class="mu">Wh/km</span>` : '—';
+  document.getElementById('m-range').textContent = estRange
+    ? `Est. range: ~${estRange} km` : 'Est. range: —';
+  document.getElementById('m-cpkm').innerHTML = avgCpkm
+    ? `₹${avgCpkm.toFixed(2)}` : '—';
+
+  document.getElementById('ac-c').textContent = `${acN} session${acN!==1?'s':''}`;
+  document.getElementById('dc-c').textContent = `${dcN} session${dcN!==1?'s':''}`;
+  document.getElementById('ac-b').style.width = tot ? `${acN/tot*100}%` : '0%';
+  document.getElementById('dc-b').style.width = tot ? `${dcN/tot*100}%` : '0%';
+
+  // ── PSI ──
+  const psiRows = d.filter(r => +r.flPsi > 0);
+  if (psiRows.length) {
+    const last   = psiRows[psiRows.length - 1];
+    const target = (last.load || 'Solo') === 'Solo' ? 34 : 36;
+    [['fl','psi-fl'],['fr','psi-fr'],['rl','psi-rl']].forEach(([k, id]) => {
+      const psi  = +last[k+'Psi'];
+      const diff = Math.abs(psi - target);
+      const cls  = diff > 4 ? 'er' : diff > 2 ? 'wa' : 'ok';
+      const el   = document.getElementById(id);
+      el.textContent = psi || '—';
+      el.className   = `pv ${cls}`;
+    });
+  }
+
+  // ── Last session ──
+  const last = d[d.length - 1];
+  document.getElementById('last-s').innerHTML = `
+    <div class="sr"><span class="sk">Date</span><span class="sv">${last.date || '—'}</span></div>
+    <div class="sr"><span class="sk">Distance</span><span class="sv">${last.distance ? last.distance+' km' : '—'}</span></div>
+    <div class="sr"><span class="sk">kWh added</span><span class="sv">${last.kwhAdded ? (+last.kwhAdded).toFixed(2)+' kWh' : '—'}</span></div>
+    <div class="sr"><span class="sk">Efficiency</span><span class="sv">${last.whPerKm ? last.whPerKm+' Wh/km' : '—'}</span></div>
+    <div class="sr"><span class="sk">Cost</span><span class="sv">${+last.paid > 0 ? '₹'+last.paid : 'Free / Home tariff'}</span></div>
+    <div class="sr"><span class="sk">Type</span><span class="sv">${last.chargingType || '—'} charging · ${last.load || '—'}</span></div>
+    ${last.estUsableKwh ? `<div class="sr"><span class="sk">Est. range</span><span class="sv">${last.estUsableKwh} km</span></div>` : ''}
+  `;
+}
+
+// ── Render History ───────────────────────────────────────────
+function renderHistory() {
+  const container = document.getElementById('hist');
+  if (!rows.length) {
+    container.innerHTML = `
+      <div class="empty">
+        <div class="empty-ic">⚡</div>
+        <div class="empty-tx">No sessions logged yet.<br>Tap Add to log your first charge!</div>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = [...rows].reverse().map(r => {
+    const tc  = r.chargingType === 'DC' ? 'dc-tag' : 'ac-tag';
+    const bc  = r.psiAlert === 'RED' ? 'b-er' : r.psiAlert === 'AMBER' ? 'b-wa' : 'b-ok';
+    const blt = r.psiAlert || 'OK';
+    return `
+      <div class="hc">
+        <div class="hh">
+          <div class="hd">${r.date || '—'}</div>
+          <div class="htag ${tc}">${r.chargingType || 'AC'}</div>
+        </div>
+        <div class="hsg">
+          <div class="hs">
+            <div class="hsv">${r.distance || '—'}</div>
+            <div class="hsk">km</div>
+          </div>
+          <div class="hs">
+            <div class="hsv">${r.kwhAdded ? (+r.kwhAdded).toFixed(1) : '—'}</div>
+            <div class="hsk">kWh</div>
+          </div>
+          <div class="hs">
+            <div class="hsv">${r.whPerKm || '—'}</div>
+            <div class="hsk">Wh/km</div>
+          </div>
+          <div class="hs">
+            <div class="hsv">${+r.paid > 0 ? '₹'+r.paid : 'Free'}</div>
+            <div class="hsk">paid</div>
+          </div>
+        </div>
+        ${r.avgPsi ? `<div><span class="pbadge ${bc}">PSI ${blt} · Avg ${r.avgPsi}</span></div>` : ''}
+        ${r.estUsableKwh ? `<div style="font-size:11px;color:var(--muted);margin-top:7px">Est. range at this eff: ${r.estUsableKwh} km</div>` : ''}
+      </div>`;
+  }).join('');
+}
+
+// ── Toast ────────────────────────────────────────────────────
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── PWA Manifest injection ───────────────────────────────────
+const mf = {
+  name: 'Punch EV Command Center', short_name: 'Punch EV',
+  start_url: '.', display: 'standalone',
+  background_color: '#0a0a14', theme_color: '#0a0a14',
+  icons: [{
+    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230a0a14'/%3E%3Crect x='40' y='40' width='432' height='432' rx='80' fill='%23f5c518'/%3E%3Ctext x='256' y='360' text-anchor='middle' font-size='280' fill='%23111'%3E⚡%3C/text%3E%3C/svg%3E",
+    sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable'
+  }]
+};
+try {
+  const blob = new Blob([JSON.stringify(mf)], { type: 'application/manifest+json' });
+  document.getElementById('mf').href = URL.createObjectURL(blob);
+} catch(e) {}
+</script>
+</body>
+</html>
